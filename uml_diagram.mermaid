@@ -1,0 +1,346 @@
+classDiagram
+    %% ========================================
+    %% FACADE PATTERN
+    %% ========================================
+    class RestaurantFacade {
+        <<Facade Pattern>>
+        -kitchen: KitchenObserver
+        -waiter: WaiterObserver
+        -workflow: OrderingWorkflow
+        +createOrder(orderType) Order
+        +getMenuFactory(menuType) MenuFactory
+        +processCompleteOrder(order, payment, discount)
+    }
+    
+    %% ========================================
+    %% MENU ITEM - Component (for Decorator)
+    %% ========================================
+    class MenuItem {
+        <<interface>>
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    %% ========================================
+    %% CONCRETE MENU ITEMS
+    %% ========================================
+    class Pizza {
+        -name: String
+        -price: double
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    class Burger {
+        -name: String
+        -price: double
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    class Salad {
+        -name: String
+        -price: double
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    class ChickenDish {
+        -name: String
+        -price: double
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    class MeatDish {
+        -name: String
+        -price: double
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    %% ========================================
+    %% DECORATOR PATTERN - Add-ons
+    %% ========================================
+    class MenuItemDecorator {
+        <<Decorator Pattern>>
+        #wrappedItem: MenuItem
+        +getName() String
+        +getPrice() double
+        +getCategory() String
+    }
+    
+    class ExtraCheeseDecorator {
+        +getName() String
+        +getPrice() double
+    }
+    
+    class SauceDecorator {
+        -sauceType: String
+        +getName() String
+        +getPrice() double
+    }
+    
+    class ToppingsDecorator {
+        -topping: String
+        +getName() String
+        +getPrice() double
+    }
+    
+    %% ========================================
+    %% FACTORY METHOD PATTERN
+    %% ========================================
+    class MenuItemFactory {
+        <<Factory Method Pattern>>
+        +createItem(variant) MenuItem*
+    }
+    
+    class PizzaFactory {
+        +createItem(variant) MenuItem
+    }
+    
+    class BurgerFactory {
+        +createItem(variant) MenuItem
+    }
+    
+    class SaladFactory {
+        +createItem(variant) MenuItem
+    }
+    
+    class ChickenFactory {
+        +createItem(variant) MenuItem
+    }
+    
+    class MeatFactory {
+        +createItem(variant) MenuItem
+    }
+    
+    %% ========================================
+    %% ABSTRACT FACTORY PATTERN
+    %% ========================================
+    class MenuFactory {
+        <<Abstract Factory Pattern>>
+        +createMainDishFactory() MenuItemFactory*
+        +createSideDishFactory() MenuItemFactory*
+        +getMenuType() String*
+    }
+    
+    class VegetarianMenuFactory {
+        +createMainDishFactory() MenuItemFactory
+        +createSideDishFactory() MenuItemFactory
+        +getMenuType() String
+    }
+    
+    class NonVegetarianMenuFactory {
+        +createMainDishFactory() MenuItemFactory
+        +createSideDishFactory() MenuItemFactory
+        +getMenuType() String
+    }
+    
+    class KidsMenuFactory {
+        +createMainDishFactory() MenuItemFactory
+        +createSideDishFactory() MenuItemFactory
+        +getMenuType() String
+    }
+    
+    %% ========================================
+    %% ORDER CLASS
+    %% ========================================
+    class Order {
+        -orderId: int
+        -items: List~MenuItem~
+        -orderType: OrderType
+        -observers: List~OrderObserver~
+        +addItem(item: MenuItem)
+        +getItems() List~MenuItem~
+        +attachObserver(observer)
+        +notifyObservers()
+        +calculateSubtotal() double
+    }
+    
+    class OrderType {
+        <<enumeration>>
+        DINE_IN
+        DELIVERY
+        TAKEAWAY
+    }
+    
+    %% ========================================
+    %% OBSERVER PATTERN
+    %% ========================================
+    class OrderObserver {
+        <<Observer Pattern>>
+        +update(orderId, items)*
+    }
+    
+    class KitchenObserver {
+        +update(orderId, items)
+    }
+    
+    class WaiterObserver {
+        +update(orderId, items)
+    }
+    
+    %% ========================================
+    %% STRATEGY PATTERN - Payment
+    %% ========================================
+    class PaymentStrategy {
+        <<Strategy Pattern>>
+        +pay(amount) boolean*
+        +getPaymentType() String*
+    }
+    
+    class CashPayment {
+        +pay(amount) boolean
+        +getPaymentType() String
+    }
+    
+    class CreditCardPayment {
+        -cardNumber: String
+        +pay(amount) boolean
+        +getPaymentType() String
+    }
+    
+    class MobileWalletPayment {
+        -walletId: String
+        +pay(amount) boolean
+        +getPaymentType() String
+    }
+    
+    %% ========================================
+    %% STRATEGY PATTERN - Discount
+    %% ========================================
+    class DiscountStrategy {
+        <<Strategy Pattern>>
+        +calculateDiscount(items) double*
+        +getDescription() String*
+    }
+    
+    class ChickenDiscountStrategy {
+        +calculateDiscount(items) double
+        +getDescription() String
+    }
+    
+    class MeatDiscountStrategy {
+        +calculateDiscount(items) double
+        +getDescription() String
+    }
+    
+    class PizzaDiscountStrategy {
+        +calculateDiscount(items) double
+        +getDescription() String
+    }
+    
+    class NoDiscountStrategy {
+        +calculateDiscount(items) double
+        +getDescription() String
+    }
+    
+    %% ========================================
+    %% TEMPLATE METHOD PATTERN
+    %% ========================================
+    class OrderingWorkflow {
+        <<Template Method Pattern>>
+        +processOrder(order, payment, discount)
+        #displayMenu()*
+        #showOrderItems(order)
+        #selectOrderType(order)
+        #calculateTotals(order) double
+        #applyTaxes(subtotal) double
+        #applyDiscounts(order, discount) double
+        #generateReceipt(...)
+        #processPayment(payment, amount)
+        #placeOrder(order)
+    }
+    
+    class StandardOrderingWorkflow {
+        #displayMenu()
+    }
+    
+    %% ========================================
+    %% RELATIONSHIPS - MenuItem Hierarchy
+    %% ========================================
+    MenuItem <|.. Pizza : implements
+    MenuItem <|.. Burger : implements
+    MenuItem <|.. Salad : implements
+    MenuItem <|.. ChickenDish : implements
+    MenuItem <|.. MeatDish : implements
+    
+    %% ========================================
+    %% RELATIONSHIPS - Decorator Pattern
+    %% ========================================
+    MenuItem <|.. MenuItemDecorator : implements
+    MenuItemDecorator <|-- ExtraCheeseDecorator : extends
+    MenuItemDecorator <|-- SauceDecorator : extends
+    MenuItemDecorator <|-- ToppingsDecorator : extends
+    MenuItemDecorator o-- MenuItem : wraps
+    
+    %% ========================================
+    %% RELATIONSHIPS - Factory Method
+    %% ========================================
+    MenuItemFactory <|.. PizzaFactory : implements
+    MenuItemFactory <|.. BurgerFactory : implements
+    MenuItemFactory <|.. SaladFactory : implements
+    MenuItemFactory <|.. ChickenFactory : implements
+    MenuItemFactory <|.. MeatFactory : implements
+    
+    MenuItemFactory ..> MenuItem : creates
+    PizzaFactory ..> Pizza : creates
+    BurgerFactory ..> Burger : creates
+    SaladFactory ..> Salad : creates
+    ChickenFactory ..> ChickenDish : creates
+    MeatFactory ..> MeatDish : creates
+    
+    %% ========================================
+    %% RELATIONSHIPS - Abstract Factory
+    %% ========================================
+    MenuFactory <|.. VegetarianMenuFactory : implements
+    MenuFactory <|.. NonVegetarianMenuFactory : implements
+    MenuFactory <|.. KidsMenuFactory : implements
+    MenuFactory ..> MenuItemFactory : creates
+    
+    %% ========================================
+    %% RELATIONSHIPS - Observer Pattern
+    %% ========================================
+    OrderObserver <|.. KitchenObserver : implements
+    OrderObserver <|.. WaiterObserver : implements
+    Order o-- OrderObserver : observes
+    Order o-- MenuItem : contains
+    Order -- OrderType : has
+    
+    %% ========================================
+    %% RELATIONSHIPS - Strategy Pattern
+    %% ========================================
+    PaymentStrategy <|.. CashPayment : implements
+    PaymentStrategy <|.. CreditCardPayment : implements
+    PaymentStrategy <|.. MobileWalletPayment : implements
+    
+    DiscountStrategy <|.. ChickenDiscountStrategy : implements
+    DiscountStrategy <|.. MeatDiscountStrategy : implements
+    DiscountStrategy <|.. PizzaDiscountStrategy : implements
+    DiscountStrategy <|.. NoDiscountStrategy : implements
+    
+    %% ========================================
+    %% RELATIONSHIPS - Template Method
+    %% ========================================
+    OrderingWorkflow <|-- StandardOrderingWorkflow : extends
+    OrderingWorkflow ..> Order : uses
+    OrderingWorkflow ..> PaymentStrategy : uses
+    OrderingWorkflow ..> DiscountStrategy : uses
+    
+    %% ========================================
+    %% RELATIONSHIPS - Facade Pattern
+    %% ========================================
+    RestaurantFacade o-- KitchenObserver : coordinates
+    RestaurantFacade o-- WaiterObserver : coordinates
+    RestaurantFacade o-- OrderingWorkflow : coordinates
+    RestaurantFacade ..> Order : creates
+    RestaurantFacade ..> MenuFactory : uses
+    RestaurantFacade ..> PaymentStrategy : uses
+    RestaurantFacade ..> DiscountStrategy : uses
